@@ -33,7 +33,6 @@ import (
 	"github.com/apache/answer/internal/base/reason"
 	"github.com/apache/answer/internal/entity"
 	"github.com/apache/answer/internal/schema"
-	threadcommon "github.com/apache/answer/internal/service/thread_common"
 	"github.com/apache/answer/pkg/checker"
 	"github.com/apache/answer/pkg/uid"
 	"github.com/apache/answer/plugin"
@@ -67,12 +66,16 @@ type Thread struct {
 
 func (t *Thread) id() string { return uid.DeShortID(t.Question.ID) }
 
+func visible(q *entity.Question) bool {
+	return q.Show == entity.QuestionShow && (q.Status == entity.QuestionStatusAvailable || q.Status == entity.QuestionStatusClosed)
+}
+
 func (s *Service) load(ctx context.Context, threadID string) (*Thread, error) {
 	question, exist, err := s.questions.GetQuestion(ctx, uid.DeShortID(strings.TrimSpace(threadID)))
 	if err != nil {
 		return nil, err
 	}
-	if !exist || !threadcommon.Visible(question) {
+	if !exist || !visible(question) {
 		return nil, errors.NotFound(reason.QuestionNotFound).WithMsg(fmt.Sprintf("no thread %q", threadID))
 	}
 	return s.build(ctx, question)
@@ -217,13 +220,6 @@ func (s *Service) Read(ctx context.Context, threadID string) (string, error) {
 		fmt.Fprintf(&b, "source: %s\n", t.Question.Source)
 	}
 	fmt.Fprintf(&b, "link: %s\n", s.link(ctx, t.id()))
-	learned, err := s.tech.LearnedIn(ctx, t.id())
-	if err != nil {
-		return "", err
-	}
-	for _, n := range learned {
-		fmt.Fprintf(&b, "archived as technology: %s (%s, %s)\n", n.Slug, n.Title, n.Status)
-	}
 	for _, p := range t.Posts {
 		fmt.Fprintf(&b, "\n## %s · %s · %s · %s", p.Label, p.CreatedAt.UTC().Format(timeFormat), author(p.UserID, p.Authorship), p.Kind)
 		if p.table == "comment" {
@@ -238,9 +234,6 @@ func (s *Service) Read(ctx context.Context, threadID string) (string, error) {
 }
 
 func (s *Service) tagNames(ctx context.Context, questionIDs []string) (map[string][]string, error) {
-	if len(questionIDs) == 0 {
-		return nil, nil
-	}
 	tags, err := s.tags.BatchGetObjectTag(ctx, questionIDs)
 	if err != nil {
 		return nil, err
@@ -254,11 +247,10 @@ func (s *Service) tagNames(ctx context.Context, questionIDs []string) (map[strin
 	return names, nil
 }
 
-// Card is a thread or a technology in a list of results.
+// Card is a thread in a list of results.
 type Card struct {
 	ID    string
-	Tech  *entity.Tech // set instead of ID
-	Extra string       // such as the score
+	Extra string // such as the score
 	// Excerpt replaces the start of the accepted answer.
 	Excerpt string
 }
@@ -273,24 +265,19 @@ func flat(text string, limit int) string {
 
 func (s *Service) render(ctx context.Context, cards []Card) ([]string, error) {
 	ids := make([]string, 0, len(cards))
-	var userIDs []string
 	for _, c := range cards {
-		if c.Tech != nil {
-			userIDs = append(userIDs, c.Tech.UserID)
-		} else {
-			ids = append(ids, c.ID)
-		}
+		ids = append(ids, c.ID)
 	}
-	if len(cards) == 0 {
+	if len(ids) == 0 {
 		return nil, nil
 	}
 	found, err := s.questions.FindByID(ctx, ids)
 	if err != nil {
 		return nil, err
 	}
-	questions := make(map[string]*entity.Question)
+	questions, userIDs := make(map[string]*entity.Question), []string(nil)
 	for _, q := range found {
-		if threadcommon.Visible(q) {
+		if visible(q) {
 			questions[uid.DeShortID(q.ID)] = q
 			userIDs = append(userIDs, q.UserID)
 		}
@@ -305,10 +292,6 @@ func (s *Service) render(ctx context.Context, cards []Card) ([]string, error) {
 	}
 	var out []string
 	for _, c := range cards {
-		if c.Tech != nil {
-			out = append(out, techCard(c, author(c.Tech.UserID, c.Tech.Authorship)))
-			continue
-		}
 		q := questions[c.ID]
 		if q == nil {
 			continue // the index can lag behind
@@ -334,16 +317,6 @@ func (s *Service) render(ctx context.Context, cards []Card) ([]string, error) {
 	return out, nil
 }
 
-func techCard(c Card, author string) string {
-	t := c.Tech
-	line := fmt.Sprintf("## %s\ntech: %s · %s · %s · %s\ntags: %s", t.Title, t.Slug, t.UpdatedAt.UTC().Format(time.DateOnly),
-		author, t.Status, strings.Join(t.Tags, ", "))
-	if c.Extra != "" {
-		line += " · " + c.Extra
-	}
-	return line + "\n" + cmp.Or(c.Excerpt, flat(t.What, excerptLength))
-}
-
 // gist is the text that tells most about a thread: the decision or the accepted answer,
 // else the last answer, else the opening post.
 func (t *Thread) gist() string {
@@ -366,17 +339,13 @@ func join(cards []string, header string) string {
 	return header + strings.Join(cards, "\n\n")
 }
 
-// Search finds threads and technologies by meaning, only those with the tag if there is one.
+// Search finds threads by meaning, only those with the tag if there is one.
 func (s *Service) Search(ctx context.Context, query, tag string, limit int) (string, error) {
 	// Several documents can belong to one thread.
 	topK := limit * 3
 	if tag != "" {
-		if used, err := s.tech.HasTag(ctx, tag); err != nil {
+		if _, err := s.tagID(ctx, tag); err != nil {
 			return "", err
-		} else if !used {
-			if _, err := s.tagID(ctx, tag); err != nil {
-				return "", err
-			}
 		}
 		topK = math.MaxInt32 // the index does not know the tags
 	}
@@ -386,16 +355,11 @@ func (s *Service) Search(ctx context.Context, query, tag string, limit int) (str
 		return "", errors.ServiceUnavailable(reason.UnknownError).WithMsg("search by meaning is not available now, use forum_exact: " + err.Error())
 	}
 	var cards []Card
-	var ids, slugs []string
+	var ids []string
 	seen := make(map[string]bool)
 	for _, hit := range hits {
 		var meta plugin.VectorSearchMetadata
 		if err := json.Unmarshal([]byte(hit.Metadata), &meta); err != nil {
-			continue
-		}
-		if meta.Tech != "" {
-			slugs = append(slugs, meta.Tech)
-			cards = append(cards, Card{Tech: &entity.Tech{Slug: meta.Tech}, Extra: fmt.Sprintf("score %.2f", hit.Score)})
 			continue
 		}
 		id := uid.DeShortID(meta.QuestionID)
@@ -405,48 +369,24 @@ func (s *Service) Search(ctx context.Context, query, tag string, limit int) (str
 			cards = append(cards, Card{ID: id, Extra: fmt.Sprintf("score %.2f", hit.Score)})
 		}
 	}
-	techs, err := s.tech.BySlug(ctx, slugs)
-	if err != nil {
-		return "", err
-	}
-	for i, c := range cards {
-		if c.Tech != nil {
-			cards[i].Tech = techs[c.Tech.Slug]
-		}
-	}
-	cards = slices.DeleteFunc(cards, func(c Card) bool { return c.ID == "" && c.Tech == nil }) // the index can lag behind
-	if tag != "" && len(cards) > 0 {
+	if tag != "" && len(ids) > 0 {
 		tags, err := s.tagNames(ctx, ids)
 		if err != nil {
 			return "", err
 		}
-		cards = slices.DeleteFunc(cards, func(c Card) bool {
-			of := tags[c.ID]
-			if c.Tech != nil {
-				of = c.Tech.Tags
-			}
-			return !slices.Contains(of, strings.ToLower(tag))
-		})
+		cards = slices.DeleteFunc(cards, func(c Card) bool { return !slices.Contains(tags[c.ID], strings.ToLower(tag)) })
 	}
 	out, err := s.render(ctx, cards[:min(limit, len(cards))])
 	return join(out, ""), err
 }
 
-// Exact finds threads and technologies that contain a text literally. Technologies come
-// first, but take at most half of the results.
+// Exact finds threads that contain a text literally.
 func (s *Service) Exact(ctx context.Context, text string, limit int) (string, error) {
 	hits, err := s.threads.FindText(ctx, text, limit*4)
 	if err != nil {
 		return "", err
 	}
-	techs, err := s.tech.Exact(ctx, text, (limit+1)/2)
-	if err != nil {
-		return "", err
-	}
 	var cards []Card
-	for _, hit := range techs {
-		cards = append(cards, Card{Tech: hit.Tech, Excerpt: around(hit.Text, text)})
-	}
 	for _, hit := range hits {
 		if len(cards) == limit || slices.ContainsFunc(cards, func(c Card) bool { return c.ID == hit.QuestionID }) {
 			continue

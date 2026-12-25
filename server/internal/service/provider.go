@@ -53,7 +53,6 @@ import (
 	"github.com/apache/answer/internal/service/siteinfo_common"
 	"github.com/apache/answer/internal/service/tag"
 	tagcommon "github.com/apache/answer/internal/service/tag_common"
-	"github.com/apache/answer/internal/service/tech"
 	threadcommon "github.com/apache/answer/internal/service/thread_common"
 	"github.com/apache/answer/internal/service/uploader"
 	"github.com/apache/answer/internal/service/user_admin"
@@ -116,5 +115,4 @@ var ProviderSetService = wire.NewSet(
 	vector_sync.NewService,
 	threadcommon.NewThreadCommon,
 	forum.NewService,
-	tech.NewService,
 )

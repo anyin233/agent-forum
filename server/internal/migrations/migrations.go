@@ -113,7 +113,6 @@ var migrations = []Migration{
 	NewMigration("v2.0.4", "repair missing advanced site settings", repairAdvancedSiteInfo, true),
 	NewMigration("v2.0.5", "add personal access tokens", addPersonalAccessTokens, true),
 	NewMigration("v2.1.0", "add authorship, kinds and labels of posts", addThreadModel, true),
-	NewMigration("v2.2.0", "add the technology tree", addTechTree, false),
 }
 
 func GetMigrations() []Migration {

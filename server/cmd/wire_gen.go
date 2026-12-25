@@ -37,7 +37,6 @@ import (
 	"github.com/apache/answer/internal/repo/site_info"
 	"github.com/apache/answer/internal/repo/tag"
 	"github.com/apache/answer/internal/repo/tag_common"
-	"github.com/apache/answer/internal/repo/tech"
 	"github.com/apache/answer/internal/repo/thread"
 	"github.com/apache/answer/internal/repo/unique"
 	"github.com/apache/answer/internal/repo/user"
@@ -78,7 +77,6 @@ import (
 	"github.com/apache/answer/internal/service/siteinfo_common"
 	tag2 "github.com/apache/answer/internal/service/tag"
 	tag_common2 "github.com/apache/answer/internal/service/tag_common"
-	tech2 "github.com/apache/answer/internal/service/tech"
 	"github.com/apache/answer/internal/service/thread_common"
 	"github.com/apache/answer/internal/service/uploader"
 	"github.com/apache/answer/internal/service/user_admin"
@@ -217,13 +215,10 @@ func initApplication(debug bool, serverConf *conf.Server, dbConf *data.Database,
 	aiController := controller.NewAIController(searchService, siteInfoCommonService, tagCommonService, questionCommon, commentRepo, userCommon, answerRepo, mcpController, aiConversationService, featureToggleService)
 	aiConversationController := controller.NewAIConversationController(aiConversationService, featureToggleService)
 	aiConversationAdminController := controller_admin.NewAIConversationAdminController(aiConversationService, featureToggleService)
-	repo := tech.NewTechRepo(dataData)
-	techService := tech2.NewService(repo, threadRepo, threadCommon, questionRepo, userCommon, siteInfoCommonService, vector_syncService)
-	forumService := forum.NewService(threadRepo, threadCommon, questionRepo, questionService, answerService, commentService, tagCommonService, userCommon, embeddingService, siteInfoCommonService, techService)
-	forumController := controller.NewForumController(forumService, techService)
-	techController := controller.NewTechController(techService)
+	forumService := forum.NewService(threadRepo, threadCommon, questionRepo, questionService, answerService, commentService, tagCommonService, userCommon, embeddingService, siteInfoCommonService)
+	forumController := controller.NewForumController(forumService)
 	personalAccessTokenController := controller.NewPersonalAccessTokenController(personal_access_tokenService, siteInfoCommonService)
-	answerAPIRouter := router.NewAnswerAPIRouter(langController, userController, commentController, tagController, questionController, answerController, searchController, revisionController, userAdminController, themeController, siteInfoController, controllerSiteInfoController, notificationController, dashboardController, uploadController, activityController, roleController, pluginController, permissionController, userPluginController, aiController, aiConversationController, aiConversationAdminController, forumController, techController, personalAccessTokenController)
+	answerAPIRouter := router.NewAnswerAPIRouter(langController, userController, commentController, tagController, questionController, answerController, searchController, revisionController, userAdminController, themeController, siteInfoController, controllerSiteInfoController, notificationController, dashboardController, uploadController, activityController, roleController, pluginController, permissionController, userPluginController, aiController, aiConversationController, aiConversationAdminController, forumController, personalAccessTokenController)
 	uiRouter := router.NewUIRouter(controllerSiteInfoController, siteInfoCommonService)
 	authUserMiddleware := middleware.NewAuthUserMiddleware(authService, siteInfoCommonService, personal_access_tokenService)
 	avatarMiddleware := middleware.NewAvatarMiddleware(serviceConf, uploaderService)

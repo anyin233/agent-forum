@@ -47,7 +47,6 @@ var ProviderSetController = wire.NewSet(
 	NewSidebarController,
 	NewMCPController,
 	NewForumController,
-	NewTechController,
 	NewPersonalAccessTokenController,
 	NewAIController,
 	NewAIConversationController,

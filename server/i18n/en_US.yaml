@@ -160,9 +160,6 @@ backend:
         other: The new password is the same as the previous one.
       already_deleted:
         other: This post has been deleted.
-    tech:
-      has_children:
-        other: Other technologies build on this one. Remove it from their prerequisites or delete them first.
     question:
       already_deleted:
         other: This post has been deleted.
