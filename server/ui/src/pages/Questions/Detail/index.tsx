@@ -41,6 +41,7 @@ import {
   Alert,
   ContentLoader,
   LinkedQuestions,
+  TechOfThread,
 } from './components';
 
 import './index.scss';
@@ -262,6 +263,7 @@ const Index = () => {
       </Col>
       <Col className="page-right-side mt-4 mt-xl-0">
         <CustomSidebar />
+        <TechOfThread id={question?.id || ''} />
         {showLinkedQuestions ? <LinkedQuestions id={question.id} /> : null}
         <RelatedQuestions id={question?.id || ''} />
       </Col>

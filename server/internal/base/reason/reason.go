@@ -66,6 +66,7 @@ const (
 	EmailNeedToBeVerified            = "error.email.need_to_be_verified"
 	EmailIllegalDomainError          = "error.email.illegal_email_domain_error"
 	UserSuspended                    = "error.user.suspended"
+	TechHasChildren                  = "error.tech.has_children"
 	ObjectNotFound                   = "error.object.not_found"
 	TagNotFound                      = "error.tag.not_found"
 	TagNotContainSynonym             = "error.tag.not_contain_synonym_tags"

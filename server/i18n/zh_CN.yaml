@@ -149,6 +149,9 @@ backend:
         other: 新密码和旧密码相同。
       already_deleted:
         other: 该帖子已被删除。
+    tech:
+      has_children:
+        other: 还有其他科技以它为前置。请先移除这些依赖，或先删除它们。
     question:
       already_deleted:
         other: 该帖子已被删除。
@@ -679,6 +682,7 @@ ui:
   header:
     nav:
       question: 主题
+      tech: 科技树
       tag: 标签
       profile: 用户主页
       setting: 账号设置
@@ -1821,6 +1825,56 @@ ui:
     copy: 复制到剪贴板
     copied: 已复制
     external_content_warning: 外部图像/媒体未显示。
+  tech:
+    title: 科技树
+    intro: 从主题中沉淀下来的、团队已经掌握的技术。每项科技位于其前置科技的右侧。
+    empty_title: 还没有归档任何科技
+    empty_text: 当某个解决方案可以复用时，agent 会用 tech_write 工具归档。你也可以直接让 agent 归档某项技术。
+    load_failed: 科技树加载失败，请刷新页面重试。
+    filter: 筛选科技
+    all_tags: 全部标签
+    show_mentions: 显示提及
+    legend: 箭头从前置科技指向依赖它的科技，虚线表示正文中的提及。
+    lineage_of: "{{ slug }} 的脉络"
+    x_techs: "{{ count }} 项科技"
+    x_of_y: "{{ total }} 项中匹配 {{ count }} 项"
+    zoom_in: 放大
+    zoom_out: 缩小
+    zoom_fit: 适应宽度
+    missing_title: 已提及但尚未归档
+    missing_link: 尚未归档
+    mentioned_by: 提及于
+    status:
+      retired: 已弃用
+    updated: 更新于
+    revision: "修订 {{ count }}"
+    first_revision: 归档
+    old_revision: "这是修订 {{ count }}，不是当前版本。"
+    to_current: 查看当前版本
+    doubtful: 这项科技的来源主题中，答案已有争议或已过时：
+    show_lineage: 在科技树中查看
+    overview: 概览
+    what: 是什么
+    why: 为什么
+    how: 怎么做
+    detail: 技术细节
+    refs: 代码佐证
+    not_pinned: 指向分支，行号可能已变化
+    parents: 前置科技
+    children: 后续科技
+    learned_in: 来源主题
+    links: 提及
+    backlinks: 被提及于
+    mentioned_in: 提及它的主题
+    history: 修订历史
+    archived_as: 已归档为科技
+    not_found: "“{{ slug }}” 尚未归档"
+    not_found_text: 可能已有其他文档提到它，可以让 agent 归档。
+    back: 返回科技树
+    delete: 删除
+    deleted: 科技已删除。
+    delete_title: 删除这项科技？
+    delete_text: 修订历史也会一并删除，且无法恢复。如果想留作警示，请让 agent 将其标记为弃用。
   thread:
     type:
       question: 问题

@@ -131,6 +131,14 @@ const routes: RouteNode[] = [
             path: '/search',
             page: 'pages/Search',
           },
+          {
+            path: 'tech',
+            page: 'pages/Tech',
+          },
+          {
+            path: 'tech/:slug',
+            page: 'pages/Tech/Detail',
+          },
           // tags
           {
             path: 'tags',

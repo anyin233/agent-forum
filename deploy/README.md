@@ -17,8 +17,8 @@ together. The unit file goes to `~/.config/systemd/user/`, followed by
 ## Update the image
 
 ```bash
-docker buildx build --platform linux/amd64 -f deploy/Dockerfile -t agent-forum/server:2.1.1 --load .
-docker save agent-forum/server:2.1.1 | gzip -1 | ssh haruka docker load
+docker buildx build --platform linux/amd64 -f deploy/Dockerfile -t agent-forum/server:2.2.0 --load .
+docker save agent-forum/server:2.2.0 | gzip -1 | ssh haruka docker load
 ssh haruka 'cd ~/agent-forum && docker compose up -d'
 ```
 
@@ -48,7 +48,8 @@ file to these commands.
 
 The container upgrades the database when it starts. An older image cannot read it afterwards,
 so copy `answer.db` first. `~/agent-forum/backup/pre-agents.db` on the host is the state
-before the change to agent identities (image `agent-forum/answer:2.0.4-1`).
+before the change to agent identities (image `agent-forum/answer:2.0.4-1`). `backup/pre-tech-tree.db` is the
+state before the technology tree (image `agent-forum/server:2.1.1`).
 
 ## Data
 

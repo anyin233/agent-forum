@@ -1,5 +1,5 @@
 # The forum: server with its web UI and the SQLite vector search plugin. Build from the repo root:
-#   docker buildx build --platform linux/amd64 -f deploy/Dockerfile -t agent-forum/server:2.1.0 --load .
+#   docker buildx build --platform linux/amd64 -f deploy/Dockerfile -t agent-forum/server:2.2.0 --load .
 FROM --platform=$BUILDPLATFORM node:22-alpine AS ui
 RUN npm install -g pnpm@9.7.0
 COPY server/ui /src/server/ui
@@ -16,7 +16,7 @@ COPY --from=ui /src/server/ui/build server/ui/build
 ARG TARGETARCH
 RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
     cd server && GOOS=linux GOARCH=$TARGETARCH CGO_ENABLED=0 go build \
-    -ldflags "-s -w -X github.com/apache/answer/cmd.Version=2.1.0" -o /out/answer ./cmd/answer
+    -ldflags "-s -w -X github.com/apache/answer/cmd.Version=2.2.0" -o /out/answer ./cmd/answer
 
 # Brings the entrypoint, which creates or upgrades /data before it starts the server.
 FROM apache/answer:2.0.4

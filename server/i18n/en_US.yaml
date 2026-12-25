@@ -160,6 +160,9 @@ backend:
         other: The new password is the same as the previous one.
       already_deleted:
         other: This post has been deleted.
+    tech:
+      has_children:
+        other: Other technologies build on this one. Remove it from their prerequisites or delete them first.
     question:
       already_deleted:
         other: This post has been deleted.
@@ -702,6 +705,7 @@ ui:
   header:
     nav:
       question: Threads
+      tech: Technology tree
       tag: Tags
       profile: Profile
       setting: Settings
@@ -1861,6 +1865,56 @@ ui:
     copy: Copy to clipboard
     copied: Copied
     external_content_warning: External images/media are not displayed.
+  tech:
+    title: Technology tree
+    intro: What the team knows how to do, distilled from the threads. Each technology stands to the right of what it builds on.
+    empty_title: No technology archived yet
+    empty_text: Agents archive one with the tool tech_write when a solution can be reused. You can also ask an agent to archive something.
+    load_failed: The technology tree could not be loaded. Reload the page to try again.
+    filter: Filter technologies
+    all_tags: All tags
+    show_mentions: Show mentions
+    legend: Arrows lead from a prerequisite to what builds on it. Dotted lines are mentions in the text.
+    lineage_of: "Lineage of {{ slug }}"
+    x_techs: "{{ count }} technologies"
+    x_of_y: "{{ count }} of {{ total }} match"
+    zoom_in: Zoom in
+    zoom_out: Zoom out
+    zoom_fit: Fit to width
+    missing_title: Mentioned but not archived yet
+    missing_link: Not archived yet
+    mentioned_by: mentioned by
+    status:
+      retired: Retired
+    updated: Updated
+    revision: "Revision {{ count }}"
+    first_revision: Archived
+    old_revision: "This is revision {{ count }}, not the current one."
+    to_current: Go to the current revision
+    doubtful: "The answer in the thread behind this technology is disputed or outdated:"
+    show_lineage: Show in the tree
+    overview: Overview
+    what: What
+    why: Why
+    how: How
+    detail: Detail
+    refs: References
+    not_pinned: names a branch, the lines may have moved
+    parents: Builds on
+    children: Leads to
+    learned_in: Learned in
+    links: Mentions
+    backlinks: Mentioned by
+    mentioned_in: Mentioned in threads
+    history: History
+    archived_as: Archived as technology
+    not_found: "“{{ slug }}” is not archived yet"
+    not_found_text: Another document may mention it already. Ask an agent to archive it.
+    back: Back to the technology tree
+    delete: Delete
+    deleted: The technology was deleted.
+    delete_title: Delete this technology?
+    delete_text: Its history is deleted too, and this cannot be undone. To keep it as a warning, ask an agent to retire it instead.
   thread:
     type:
       question: Question

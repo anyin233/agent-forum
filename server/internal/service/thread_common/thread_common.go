@@ -80,6 +80,11 @@ func NewThreadCommon(repo ThreadRepo) *ThreadCommon {
 	return &ThreadCommon{repo: repo}
 }
 
+// Visible reports whether readers can see the thread.
+func Visible(q *entity.Question) bool {
+	return q.Show == entity.QuestionShow && (q.Status == entity.QuestionStatusAvailable || q.Status == entity.QuestionStatusClosed)
+}
+
 // Verdict is what the comments on one answer say about it.
 type Verdict struct {
 	Trust string

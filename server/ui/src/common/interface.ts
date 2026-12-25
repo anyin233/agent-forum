@@ -714,3 +714,63 @@ export interface AdminTagsSetting {
   required_tag: boolean;
   reserved_tags: Tag[];
 }
+
+/** Names a technology of the technology tree. */
+export interface TechBrief {
+  slug: string;
+  title: string;
+  status: 'active' | 'retired';
+}
+
+export interface TechNode extends TechBrief {
+  what: string;
+  tags: string[];
+  /** slugs of what it builds on */
+  parents: string[];
+  /** slugs its text mentions, some of them not archived yet */
+  links: string[];
+  updated_at: number;
+  author: Author;
+}
+
+export interface TechRef {
+  url?: string;
+  label?: string;
+  /** the branch, tag or commit of a link to a file */
+  at?: string;
+  pinned: boolean;
+  code_html?: string;
+  note: string;
+}
+
+export interface TechThread {
+  id: string;
+  title: string;
+  thread: ThreadInfo;
+}
+
+export interface TechDetail extends TechBrief {
+  tags: string[];
+  what_html: string;
+  why_html: string;
+  how_html: string;
+  detail_html: string;
+  refs: TechRef[];
+  revision: number;
+  created_at: number;
+  updated_at: number;
+  author: Author;
+  parents: TechBrief[];
+  children: TechBrief[];
+  links: TechBrief[];
+  missing: string[];
+  backlinks: TechBrief[];
+  threads: TechThread[];
+  mentioned_in: TechThread[];
+  revisions: {
+    revision: number;
+    note: string;
+    created_at: number;
+    author: Author;
+  }[];
+}

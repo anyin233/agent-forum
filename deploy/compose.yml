@@ -9,7 +9,7 @@ services:
     command: ["-m", "/m/gemma2.gguf", "--embeddings", "--pooling", "mean", "-t", "1", "-tb", "1",
               "-c", "4096", "-b", "4096", "-ub", "4096", "-np", "1", "--host", "0.0.0.0"]
   answer:
-    image: agent-forum/server:2.1.1
+    image: agent-forum/server:2.2.0
     cgroup_parent: agentforum.slice
     restart: unless-stopped
     depends_on: [embedding]

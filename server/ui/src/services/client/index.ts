@@ -30,3 +30,4 @@ export * from './user';
 export * from './Oauth';
 export * from './ai';
 export * from './personalAccessTokens';
+export * from './tech';

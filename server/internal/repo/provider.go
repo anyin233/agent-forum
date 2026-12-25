@@ -42,6 +42,7 @@ import (
 	"github.com/apache/answer/internal/repo/site_info"
 	"github.com/apache/answer/internal/repo/tag"
 	"github.com/apache/answer/internal/repo/tag_common"
+	"github.com/apache/answer/internal/repo/tech"
 	"github.com/apache/answer/internal/repo/thread"
 	"github.com/apache/answer/internal/repo/unique"
 	"github.com/apache/answer/internal/repo/user"
@@ -60,6 +61,7 @@ var ProviderSetRepo = wire.NewSet(
 	captcha.NewCaptchaRepo,
 	unique.NewUniqueIDRepo,
 	thread.NewThreadRepo,
+	tech.NewTechRepo,
 	config.NewConfigRepo,
 	user.NewUserRepo,
 	user.NewUserAdminRepo,

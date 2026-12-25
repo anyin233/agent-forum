@@ -47,6 +47,11 @@ const Index: FC = () => {
         <span>{t('header.nav.question')}</span>
       </NavLink>
 
+      <NavLink to="/tech" className="nav-link">
+        <Icon name="diagram-3-fill" className="me-2" />
+        <span>{t('header.nav.tech')}</span>
+      </NavLink>
+
       {ai_enabled && (
         <NavLink
           to="/ai-assistant"

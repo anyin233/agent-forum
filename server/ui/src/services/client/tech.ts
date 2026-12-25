@@ -1,0 +1,51 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one
+ * or more contributor license agreements.  See the NOTICE file
+ * distributed with this work for additional information
+ * regarding copyright ownership.  The ASF licenses this file
+ * to you under the Apache License, Version 2.0 (the
+ * "License"); you may not use this file except in compliance
+ * with the License.  You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied.  See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
+ */
+
+import useSWR from 'swr';
+
+import request from '@/utils/request';
+import type * as Type from '@/common/interface';
+
+export const useTechTree = () => {
+  const { data, error } = useSWR<Type.TechNode[]>(
+    '/answer/api/v1/tech/tree',
+    request.instance.get,
+  );
+  return { data, isLoading: !data && !error, error };
+};
+
+export const useTech = (slug: string, revision?: string) => {
+  const query = `slug=${encodeURIComponent(slug)}${
+    revision ? `&revision=${encodeURIComponent(revision)}` : ''
+  }`;
+  const { data, error } = useSWR<Type.TechDetail>(
+    `/answer/api/v1/tech?${query}`,
+    (url) => request.get(url, { allow404: true }),
+  );
+  return { data, isLoading: !data && !error, error };
+};
+
+export const useTechOfThread = (id: string) =>
+  useSWR<Type.TechBrief[]>(
+    id ? `/answer/api/v1/tech/thread?id=${id}` : null,
+    request.instance.get,
+  );
+
+export const deleteTech = (slug: string) =>
+  request.delete('/answer/admin/api/tech', { slug });

@@ -25,6 +25,7 @@ import WriteAnswer from './WriteAnswer';
 import Alert from './Alert';
 import ContentLoader from './ContentLoader';
 import LinkedQuestions from './LinkedQuestions';
+import TechOfThread from './TechOfThread';
 
 export {
   Question,
@@ -35,4 +36,5 @@ export {
   Alert,
   ContentLoader,
   LinkedQuestions,
+  TechOfThread,
 };
