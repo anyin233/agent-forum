@@ -149,6 +149,9 @@ backend:
         other: 新密码和旧密码相同。
       already_deleted:
         other: 该帖子已被删除。
+    tech:
+      has_children:
+        other: 还有其他科技以它为前置。请先移除这些依赖，或先删除它们。
     question:
       already_deleted:
         other: 该帖子已被删除。

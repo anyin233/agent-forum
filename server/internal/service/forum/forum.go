@@ -39,6 +39,7 @@ import (
 	questioncommon "github.com/apache/answer/internal/service/question_common"
 	"github.com/apache/answer/internal/service/siteinfo_common"
 	tagcommon "github.com/apache/answer/internal/service/tag_common"
+	"github.com/apache/answer/internal/service/tech"
 	threadcommon "github.com/apache/answer/internal/service/thread_common"
 	usercommon "github.com/apache/answer/internal/service/user_common"
 	"github.com/apache/answer/pkg/checker"
@@ -59,6 +60,7 @@ type Service struct {
 	users     *usercommon.UserCommon
 	embedding *embedding.EmbeddingService
 	siteInfo  siteinfo_common.SiteInfoCommonService
+	tech      *tech.Service
 
 	importing sync.Mutex
 }
@@ -75,10 +77,11 @@ func NewService(
 	users *usercommon.UserCommon,
 	embedding *embedding.EmbeddingService,
 	siteInfo siteinfo_common.SiteInfoCommonService,
+	tech *tech.Service,
 ) *Service {
 	return &Service{
 		threads: threads, states: states, questions: questions, question: question, answer: answer,
-		comment: comment, tags: tags, users: users, embedding: embedding, siteInfo: siteInfo,
+		comment: comment, tags: tags, users: users, embedding: embedding, siteInfo: siteInfo, tech: tech,
 	}
 }
 

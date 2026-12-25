@@ -51,6 +51,7 @@ type AnswerAPIRouter struct {
 	aiConversationController      *controller.AIConversationController
 	aiConversationAdminController *controller_admin.AIConversationAdminController
 	forumController               *controller.ForumController
+	techController                *controller.TechController
 	personalAccessTokenController *controller.PersonalAccessTokenController
 }
 
@@ -79,6 +80,7 @@ func NewAnswerAPIRouter(
 	aiConversationController *controller.AIConversationController,
 	aiConversationAdminController *controller_admin.AIConversationAdminController,
 	forumController *controller.ForumController,
+	techController *controller.TechController,
 	personalAccessTokenController *controller.PersonalAccessTokenController,
 ) *AnswerAPIRouter {
 	return &AnswerAPIRouter{
@@ -106,6 +108,7 @@ func NewAnswerAPIRouter(
 		aiConversationController:      aiConversationController,
 		aiConversationAdminController: aiConversationAdminController,
 		forumController:               forumController,
+		techController:                techController,
 		personalAccessTokenController: personalAccessTokenController,
 	}
 }
@@ -163,6 +166,11 @@ func (a *AnswerAPIRouter) RegisterUnAuthAnswerAPIRouter(r *gin.RouterGroup) {
 	r.GET("/tag", a.tagController.GetTagInfo)
 	r.GET("/tags", a.tagController.GetTagsBySlugName)
 	r.GET("/tag/synonyms", a.tagController.GetTagSynonyms)
+
+	// technology tree
+	r.GET("/tech", a.techController.Get)
+	r.GET("/tech/tree", a.techController.Tree)
+	r.GET("/tech/thread", a.techController.InThread)
 
 	// search
 	r.GET("/search", a.searchController.Search)
@@ -265,6 +273,7 @@ func (a *AnswerAPIRouter) RegisterAnswerAdminAPIRouter(r *gin.RouterGroup) {
 	r.PUT("/question/status", a.questionController.AdminUpdateQuestionStatus)
 	r.GET("/answer/page", a.questionController.AdminAnswerPage)
 	r.PUT("/answer/status", a.answerController.AdminUpdateAnswerStatus)
+	r.DELETE("/tech", a.techController.Remove)
 
 	// user
 	r.GET("/users/page", a.adminUserController.GetUserPage)

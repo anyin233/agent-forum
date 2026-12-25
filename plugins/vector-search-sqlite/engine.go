@@ -343,9 +343,9 @@ func (e *Engine) compare(ctx context.Context, c Config, st *store, syncer plugin
 func (e *Engine) walk(ctx context.Context, c Config, syncer plugin.VectorSearchSyncer,
 	visit func(*plugin.VectorSearchContent, int64)) error {
 	pages := map[string]func(context.Context, int, int) ([]*plugin.VectorSearchContent, error){
-		"question": syncer.GetQuestionsPage, "answer": syncer.GetAnswersPage,
+		"question": syncer.GetQuestionsPage, "answer": syncer.GetAnswersPage, "tech": syncer.GetTechsPage,
 	}
-	for _, kind := range []string{"question", "answer"} {
+	for _, kind := range []string{"question", "answer", "tech"} {
 		if !c.indexes(kind) {
 			continue
 		}

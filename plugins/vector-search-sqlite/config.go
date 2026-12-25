@@ -37,7 +37,8 @@ func defaultConfig() Config {
 }
 
 func (c Config) indexes(objectType string) bool {
-	return c.EmbeddingLevel == "both" || c.EmbeddingLevel == objectType
+	// The level chooses how threads are indexed. Technologies always are.
+	return objectType == "tech" || c.EmbeddingLevel == "both" || c.EmbeddingLevel == objectType
 }
 
 // modelKey identifies everything that shapes a document vector. Vectors with

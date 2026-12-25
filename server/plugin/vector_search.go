@@ -32,7 +32,7 @@ import (
 type VectorSearchResult struct {
 	// ObjectID is the unique identifier of the matched object (question ID or answer ID).
 	ObjectID string `json:"object_id"`
-	// ObjectType is "question" or "answer".
+	// ObjectType is "question", "answer" or "tech".
 	ObjectType string `json:"object_type"`
 	// Metadata is a JSON string containing VectorSearchMetadata for link composition and content retrieval.
 	Metadata string `json:"metadata"`
@@ -44,7 +44,7 @@ type VectorSearchResult struct {
 type VectorSearchContent struct {
 	// ObjectID is the unique identifier (question ID or answer ID).
 	ObjectID string `json:"objectID"`
-	// ObjectType is "question" or "answer".
+	// ObjectType is "question", "answer" or "tech".
 	ObjectType string `json:"objectType"`
 	// Title is the question title.
 	Title string `json:"title"`
@@ -69,6 +69,8 @@ type VectorSearchMetadata struct {
 	AnswerID   string                        `json:"answer_id,omitempty"`
 	Answers    []VectorSearchMetadataAnswer  `json:"answers,omitempty"`
 	Comments   []VectorSearchMetadataComment `json:"comments,omitempty"`
+	// Tech is the slug of a technology. The other fields are empty then.
+	Tech string `json:"tech,omitempty"`
 }
 
 // VectorSearchMetadataAnswer stores answer ID and its comment IDs in metadata.
@@ -116,6 +118,8 @@ type VectorSearchSyncer interface {
 	GetQuestionsPage(ctx context.Context, page, pageSize int) ([]*VectorSearchContent, error)
 	// GetAnswersPage returns a page of answers with aggregated text (answer body + parent question title + comments).
 	GetAnswersPage(ctx context.Context, page, pageSize int) ([]*VectorSearchContent, error)
+	// GetTechsPage returns a page of the technologies in the technology tree.
+	GetTechsPage(ctx context.Context, page, pageSize int) ([]*VectorSearchContent, error)
 }
 
 var (

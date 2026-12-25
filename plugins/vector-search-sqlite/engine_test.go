@@ -23,6 +23,7 @@ func init() {
 type forum struct {
 	mu    sync.Mutex
 	items []*plugin.VectorSearchContent
+	techs []*plugin.VectorSearchContent
 }
 
 func (f *forum) set(id, title, text string) *plugin.VectorSearchContent {
@@ -55,6 +56,11 @@ func (f *forum) GetQuestionsPage(_ context.Context, page, size int) ([]*plugin.V
 	defer f.mu.Unlock()
 	from := min((page-1)*size, len(f.items))
 	return append([]*plugin.VectorSearchContent(nil), f.items[from:min(from+size, len(f.items))]...), nil
+}
+
+func (f *forum) GetTechsPage(_ context.Context, page, size int) ([]*plugin.VectorSearchContent, error) {
+	from := min((page-1)*size, len(f.techs))
+	return f.techs[from:min(from+size, len(f.techs))], nil
 }
 
 func (f *forum) GetAnswersPage(context.Context, int, int) ([]*plugin.VectorSearchContent, error) {
@@ -314,5 +320,16 @@ func TestConfig(t *testing.T) {
 	}
 	if got := defaultConfig().documentText("a {text} title", "body"); got != "title: a {text} title | text: body" {
 		t.Fatal(got)
+	}
+}
+
+func TestTechnologiesAreIndexedAtEveryLevel(t *testing.T) {
+	for _, level := range []string{"question", "answer"} {
+		f := seed()
+		f.techs = []*plugin.VectorSearchContent{{ObjectID: "tech-1", ObjectType: "tech", Title: "sse", Content: "resume a dropped stream", Metadata: `{"tech":"sse-resume"}`}}
+		e := start(t, filepath.Join(t.TempDir(), "v.db"), f, &embedder{}, `{"embedding_level":"`+level+`"}`)
+		if got := top(t, e, "resume dropped stream"); got != "tech-1" {
+			t.Fatalf("level %s: got %q", level, got)
+		}
 	}
 }

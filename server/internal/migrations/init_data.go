@@ -69,6 +69,8 @@ var (
 		&entity.FileRecord{},
 		&entity.PluginKVStorage{},
 		&entity.PersonalAccessToken{},
+		&entity.Tech{},
+		&entity.TechRevision{},
 		&entity.AIConversation{},
 		&entity.AIConversationRecord{},
 	}

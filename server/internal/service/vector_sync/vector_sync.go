@@ -41,6 +41,9 @@ const (
 
 	ObjectTypeQuestion = "question"
 	ObjectTypeAnswer   = "answer"
+	// ObjectTypeTech is a technology. Its ObjectID is the slug on upsert, and the ID of
+	// the document on delete, because the technology is gone by then.
+	ObjectTypeTech = "tech"
 )
 
 const maxRetry = 3
@@ -77,7 +80,10 @@ func handle(ctx context.Context, data *data.Data, msg *Task) error {
 		return nil
 	}
 
-	objectID := uid.DeShortID(msg.ObjectID)
+	objectID := msg.ObjectID
+	if msg.ObjectType != ObjectTypeTech {
+		objectID = uid.DeShortID(objectID)
+	}
 	var lastErr error
 	for attempt := 1; attempt <= maxRetry; attempt++ {
 		err := handleOnce(ctx, data, vectorSearch, msg.Action, msg.ObjectType, objectID)
@@ -115,6 +121,11 @@ func handleOnce(ctx context.Context, data *data.Data, vectorSearch plugin.Vector
 		content, err = vector_search_sync.BuildQuestionContentByID(ctx, data, objectID)
 	case ObjectTypeAnswer:
 		content, err = vector_search_sync.BuildAnswerContentByID(ctx, data, objectID)
+	case ObjectTypeTech:
+		content, err = vector_search_sync.BuildTechContent(ctx, data, objectID)
+		if content == nil {
+			return err // deleted meanwhile: its own task removes it
+		}
 	default:
 		return nil
 	}
