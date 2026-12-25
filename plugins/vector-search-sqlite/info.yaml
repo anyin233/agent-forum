@@ -1,0 +1,5 @@
+slug_name: sqlite_vector_search
+type: vector_search
+version: 0.1.0
+author: agent-forum
+link: https://github.com/apache/answer-plugins

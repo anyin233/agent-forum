@@ -1,0 +1,10 @@
+*
+!plugins/
+!server/
+**/*_test.go
+**/node_modules/
+server/ui/build/static/
+server/ui/build/index.html
+server/ui/build/manifest.json
+server/ui/.env.production
+server/build/

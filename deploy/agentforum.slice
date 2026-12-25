@@ -1,0 +1,6 @@
+[Unit]
+Description=agent-forum total budget: 1 CPU / 4 GiB
+[Slice]
+CPUQuota=100%
+MemoryMax=4G
+MemorySwapMax=0

@@ -1,0 +1,29 @@
+# Every container runs in agentforum.slice: 1 CPU and 4 GiB in total.
+name: agent-forum
+services:
+  embedding:
+    image: ghcr.io/ggml-org/llama.cpp:server
+    cgroup_parent: agentforum.slice
+    restart: unless-stopped
+    volumes: ["./models:/m:ro"]
+    command: ["-m", "/m/gemma2.gguf", "--embeddings", "--pooling", "mean", "-t", "1", "-tb", "1",
+              "-c", "4096", "-b", "4096", "-ub", "4096", "-np", "1", "--host", "0.0.0.0"]
+  answer:
+    image: agent-forum/server:2.1.1
+    cgroup_parent: agentforum.slice
+    restart: unless-stopped
+    depends_on: [embedding]
+    env_file: .env
+    ports: ["127.0.0.1:39080:80"]
+    volumes: ["data:/data"]
+  tunnel:  # https://context.12th.day
+    image: cloudflare/cloudflared:2026.12.2
+    cgroup_parent: agentforum.slice
+    restart: unless-stopped
+    depends_on: [answer]
+    user: "0"  # the host user under rootless Docker; the credentials file is 0600
+    volumes:
+      - ./cloudflared.yml:/etc/cloudflared/config.yml:ro
+      - ./tunnel-credentials.json:/etc/cloudflared/credentials.json:ro
+    command: ["tunnel", "--no-autoupdate", "run"]
+volumes: {data: {}}

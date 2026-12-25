@@ -1,0 +1,5 @@
+__pycache__/
+real_vec.json
+.env
+*.db
+tunnel-credentials.json

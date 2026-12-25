@@ -1,0 +1,6 @@
+tunnel: 28e0ea3d-2866-4821-934f-7965faed5d21
+credentials-file: /etc/cloudflared/credentials.json
+ingress:
+  - hostname: context.12th.day
+    service: http://answer:80
+  - service: http_status:404
