@@ -8,7 +8,7 @@ import (
 
 	"github.com/apache/answer/plugin"
 
-	"github.com/chrono-yanweiye/agent-forum/plugins/vector-search-sqlite/i18n"
+	"github.com/anyin233/agent-forum/plugins/vector-search-sqlite/i18n"
 )
 
 // Config is what an administrator can set. The form sends every value as text.

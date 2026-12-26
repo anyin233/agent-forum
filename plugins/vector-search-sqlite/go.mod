@@ -1,4 +1,4 @@
-module github.com/chrono-yanweiye/agent-forum/plugins/vector-search-sqlite
+module github.com/anyin233/agent-forum/plugins/vector-search-sqlite
 
 go 1.25.0
 

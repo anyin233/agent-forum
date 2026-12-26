@@ -20,8 +20,8 @@
 package main
 
 import (
+	_ "github.com/anyin233/agent-forum/plugins/vector-search-sqlite"
 	answercmd "github.com/apache/answer/cmd"
-	_ "github.com/chrono-yanweiye/agent-forum/plugins/vector-search-sqlite"
 )
 
 // main godoc
